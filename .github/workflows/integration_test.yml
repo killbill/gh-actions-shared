@@ -16,6 +16,10 @@ on:
         required: true
       CLOUDSMITH_KILLBILL_MAVEN_REPO_PASSWORD:
         required: true
+      CLOUDSMITH_KILLBILL_DOCKER_USERNAME:
+        required: true
+      CLOUDSMITH_KILLBILL_DOCKER_PASSWORD:
+        required: true
     inputs:
       integration_tests_goal:
         description: integration-tests goal
@@ -312,6 +316,12 @@ jobs:
       - name: Install plugin
         run: |
           kpm install_java_plugin ${{ inputs.plugin_name }} --from-source-file target/${{ inputs.plugin_name }}-plugin-*-SNAPSHOT.jar --destination /var/tmp/bundles
+      - name: Login to Cloudsmith Docker registry
+        uses: docker/login-action@v4
+        with:
+          registry: docker.cloudsmith.io
+          username: ${{ secrets.CLOUDSMITH_KILLBILL_DOCKER_USERNAME }}
+          password: ${{ secrets.CLOUDSMITH_KILLBILL_DOCKER_PASSWORD }}
       - name: Start stack
         run: |
           mkdir -p /var/tmp/tomcat_logs
